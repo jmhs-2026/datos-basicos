@@ -132,7 +132,7 @@ footer{padding:16px;text-align:center}
       <div class="cont">
         <h2 id="h-tel">Consulta teléfono</h2>
         <input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="+34 / +212 y número" aria-label="Número de teléfono con prefijo">
-        <p class="ayuda">Al pulsar un bot, se abre en Telegram con el número ya puesto: pulsa «Iniciar».</p>
+        <p class="ayuda">Al pulsar un bot, el número se copia y se abre Telegram: en el chat del bot mantén pulsado el cuadro de texto → Pegar → enviar.</p>
         <p class="bots-t">Bots</p>
         <div id="g-tel"></div>
         <div class="msg" id="m-tel" role="status"></div>
@@ -249,18 +249,27 @@ async function copiar(t){
   try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
 }
 function aviso(id,t,mal){var m=$(id);m.textContent=t;m.className="msg"+(mal?" bad":"")}
-/* Al pulsar un bot de teléfono: abre el bot con el número como parámetro de inicio
-   (t.me/<bot>?start=34600…; Telegram solo admite cifras ahí, sin "+") y además lo copia,
-   por si el bot no usa ese parámetro. */
+/* Copia en el mismo toque (sin esperas): si se copia después, el móvil ya ha saltado a Telegram y la copia falla. */
+function copiarYa(t){
+  var ok=false;
+  try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="0";a.style.opacity="0";
+      document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);ok=document.execCommand("copy");a.remove()}catch(e){}
+  try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}
+  return ok;
+}
+/* Al pulsar un bot de teléfono: primero copia el número (para pegarlo en el chat del bot con una pulsación larga)
+   y después abre el bot, con el número también como parámetro de inicio (t.me/<bot>?start=34600…). */
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest('a.b[data-sec="tel"]'); if(!a)return;
   if(!a.dataset.orig)a.dataset.orig=a.href;
   var n=$("tel").value.replace(/\D/g,"").replace(/^00/,"");
   var bot=(a.dataset.orig.match(/^https:\/\/t\.me\/([A-Za-z0-9_]{5,32})/)||[])[1];
   if(!n){a.href=a.dataset.orig;aviso("m-tel","Bot abierto. Escribe allí el número con prefijo.");return}
-  if(n.length<8||n.length>15){e.preventDefault();aviso("m-tel","Número no válido: pon el prefijo (34 / 212) y el número.",true);return}
-  a.href=bot?"https://t.me/"+bot+"?start="+n:a.dataset.orig;
-  copiar("+"+n).then(function(ok){aviso("m-tel",bot?"Número +"+n+" enviado al bot: pulsa «Iniciar» en Telegram."+(ok?" También está copiado por si el bot no lo recoge.":""):(ok?"Número +"+n+" copiado. Pégalo en el chat del bot.":"No se pudo copiar: escribe el número en el bot."),!bot&&!ok)});
+  e.preventDefault();
+  if(n.length<8||n.length>15){aviso("m-tel","Número no válido: pon el prefijo (34 / 212) y el número.",true);return}
+  var ok=copiarYa("+"+n), dest=bot?"https://t.me/"+bot+"?start="+n:a.dataset.orig;
+  aviso("m-tel",ok?"Número +"+n+" copiado. En el chat del bot: mantén pulsado el cuadro de texto → Pegar → enviar.":"No se pudo copiar: escribe el número en el bot.",!ok);
+  setTimeout(function(){window.open(dest,"_blank","noopener")},350);
 });
 /* ID y descarga: valida la URL y deja el pedido, cifrado, en la cola del ordenador. */
 async function enviarPedido(tipo,u){
