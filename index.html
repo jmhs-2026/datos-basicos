@@ -67,6 +67,7 @@ main{max-width:620px;margin:0 auto;padding:4px 16px 24px}
 .cont{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .cont h2{margin:0;font:700 20px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
 .ayuda{margin:-4px 0 0;color:var(--muted);font-size:14px}
+.prefijo{margin:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(240,196,64,.35);background:rgba(240,196,64,.12);color:var(--gold,#f0c440);font-weight:700;font-size:16px}
 a.b,button.b{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface2),var(--surface));color:var(--ink);text-decoration:none;text-align:left}
 a.b:active,button.b:active{transform:scale(.99);border-color:var(--gold)}
 .b .i{font-size:22px;width:28px;text-align:center;flex:none}
@@ -131,11 +132,9 @@ footer{padding:16px;text-align:center}
       <div class="ico" aria-hidden="true"><span>☎️</span><small>Teléfono</small></div>
       <div class="cont">
         <h2 id="h-tel">Consulta teléfono</h2>
-        <input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="+34 / +212 y número" aria-label="Número de teléfono con prefijo">
-        <p class="ayuda">Al pulsar un bot, el número se copia y se abre Telegram: en el chat del bot mantén pulsado el cuadro de texto → Pegar → enviar.</p>
+        <p class="prefijo">⚠️ Debes añadir el prefijo +34 ó +212.</p>
         <p class="bots-t">Bots</p>
         <div id="g-tel"></div>
-        <div class="msg" id="m-tel" role="status"></div>
       </div>
     </section>
 
@@ -257,20 +256,6 @@ function copiarYa(t){
   try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}
   return ok;
 }
-/* Al pulsar un bot de teléfono: primero copia el número (para pegarlo en el chat del bot con una pulsación larga)
-   y después abre el bot, con el número también como parámetro de inicio (t.me/<bot>?start=34600…). */
-document.addEventListener("click",function(e){
-  var a=e.target.closest&&e.target.closest('a.b[data-sec="tel"]'); if(!a)return;
-  if(!a.dataset.orig)a.dataset.orig=a.href;
-  var n=$("tel").value.replace(/\D/g,"").replace(/^00/,"");
-  var bot=(a.dataset.orig.match(/^https:\/\/t\.me\/([A-Za-z0-9_]{5,32})/)||[])[1];
-  if(!n){a.href=a.dataset.orig;aviso("m-tel","Bot abierto. Escribe allí el número con prefijo.");return}
-  e.preventDefault();
-  if(n.length<8||n.length>15){aviso("m-tel","Número no válido: pon el prefijo (34 / 212) y el número.",true);return}
-  var ok=copiarYa("+"+n), dest=bot?"https://t.me/"+bot+"?start="+n:a.dataset.orig;
-  aviso("m-tel",ok?"Número +"+n+" copiado. En el chat del bot: mantén pulsado el cuadro de texto → Pegar → enviar.":"No se pudo copiar: escribe el número en el bot.",!ok);
-  setTimeout(function(){window.open(dest,"_blank","noopener")},350);
-});
 /* ID y descarga: valida la URL y deja el pedido, cifrado, en la cola del ordenador. */
 async function enviarPedido(tipo,u){
   var k=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
