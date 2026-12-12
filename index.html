@@ -148,7 +148,7 @@ footer{padding:16px;text-align:center}
           <input id="u-id" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="URL del perfil" aria-label="URL del perfil">
           <button class="btn" type="button" data-envio="id">Enviar</button>
         </div>
-        <p class="ayuda">El ordenador hace la consulta y el resultado aparece abajo, en «Resultado», en 1 o 2 minutos.</p>
+        <p class="ayuda"><b>TikTok y YouTube:</b> el ordenador hace la consulta y el ID aparece abajo, en «Resultado», en 1 o 2 minutos.<br><b>Instagram, Facebook y X:</b> se copia el usuario y se abre Comment Picker: pégalo y pulsa buscar.</p>
         <div class="msg" id="m-id" role="status"></div>
         <div id="g-id"></div>
       </div>
@@ -282,10 +282,29 @@ async function enviarPedido(tipo,u){
   var r=await gh("pedidos/"+n,"application/vnd.github+json",{method:"PUT",body:JSON.stringify({message:"pedido",content:btoa(cuerpo),branch:"main"})});
   if(!r.ok)throw new Error(errGH(r.status));
 }
+/* Instagram, Facebook y X no dan el ID sin sesión: se copia el usuario (o la URL) y se abre la herramienta
+   de Comment Picker de esa red. Si la URL de Facebook ya lleva el ID (profile.php?id=… o /people/…/ID), se muestra. */
+function cpicker(v){
+  var u; try{u=new URL(v)}catch(e){return null}
+  var h=u.hostname.toLowerCase().replace(/^(www|m|mobile|web|mbasic)\./,""), p=u.pathname.split("/").filter(Boolean);
+  if(h==="instagram.com"){var n=(p[0]==="stories"?p[1]:p[0])||""; if(/^(p|reel|reels|tv|explore|accounts)$/.test(n))n="";
+    return{red:"Instagram",url:"https://commentpicker.com/instagram-user-id.php",copia:n||v,que:n?"el usuario «"+n+"»":"la URL"}}
+  if(h==="facebook.com"||h==="fb.com"){var id=u.searchParams.get("id")||(p[0]==="people"?p[2]:"")||"";
+    if(/^\d{5,}$/.test(id))return{red:"Facebook",directo:id};
+    return{red:"Facebook",url:"https://commentpicker.com/find-facebook-id.php",copia:"https://www.facebook.com"+u.pathname.replace(/\/+$/,""),que:"la URL del perfil"}}
+  if(h==="x.com"||h==="twitter.com"){var n2=p[0]||"";
+    return{red:"X",url:"https://commentpicker.com/twitter-id.php",copia:n2||v,que:n2?"el usuario «"+n2+"»":"la URL"}}
+  return null;
+}
 document.querySelectorAll("[data-envio]").forEach(function(btn){
   btn.addEventListener("click",async function(){
     var s=btn.getAttribute("data-envio"),inp=$("u-"+s),m="m-"+s,v=inp.value.trim();
     if(!/^https:\/\/\S+\.\S+/i.test(v)){aviso(m,"Pega una URL completa (https://…).",true);inp.focus();return}
+    if(s==="id"){var c=cpicker(v); if(c){
+      if(c.directo){aviso(m,"El ID de "+c.red+" está en la propia URL: "+c.directo);return}
+      var ok=copiarYa(c.copia); window.open(c.url,"_blank","noopener");
+      aviso(m,(ok?"Copiado "+c.que+". ":"")+"En Comment Picker pégalo en el cuadro y pulsa buscar. (El ID de "+c.red+" no se puede sacar desde el ordenador sin sesión.)",!ok);
+      return}}
     if(!TOK||!PCPUB){aviso(m,"La cola del ordenador no está configurada todavía (falta el token).",true);return}
     btn.disabled=true;aviso(m,"Enviando…");
     try{await enviarPedido(s==="id"?"id":"descarga",v);inp.value="";aviso(m,"Pedido enviado. El resultado aparecerá en «Resultado» en 1 o 2 minutos.");vigilar(0)}

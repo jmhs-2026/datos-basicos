@@ -88,3 +88,8 @@ Página sencilla con botones grandes. Icono: emblema circular «OSINT · Grupo d
 - La clave de la app sigue siendo `osint-gic-ceuta/data.json` (mismo código de acceso). Los scripts la leen de ahí:
   - enlaces: `python datos_pub.py ..\osint-gic-ceuta\data.json ..\enlaces-datos-basicos.json datos.json`
   - token de la cola: `python guardar_token.py` (escribe `token.json` aquí).
+
+## Obtener ID por red (12/12/2026)
+- TikTok: automático con yt-dlp. YouTube: automático, leyendo la página pública del canal (ID UC…).
+- Instagram, Facebook y X: sin sesión bloquean las consultas (Instagram 429, Facebook 400). La web copia el usuario y abre la herramienta de Comment Picker de esa red; si la URL de Facebook ya lleva el ID (profile.php?id=… o /people/…/ID), lo muestra directamente.
+- Para que fuera automático en esas redes haría falta una cuenta de investigación con sesión en el ordenador: pendiente de decidir.
