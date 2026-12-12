@@ -70,7 +70,7 @@ Página sencilla con botones grandes. Icono: emblema circular «OSINT · Grupo d
   - resultados (`resultados.json`) y vídeos (`medios/*.bin`): con la clave de la app (`data.json`), igual que los enlaces;
   - token de GitHub de la cola: en `datos/token.json`, cifrado con la clave de la app. Lo crea y lo guarda la persona dueña con `python guardar_token.py` (Claude no lo ve).
 - Programa vigilante: `Documents\OSINT\vigilante\vigilante.py` (config.json, vigilante.log). Arranca con Windows (acceso directo en la carpeta Inicio, `instalar_arranque.ps1`). Mira la cola cada 30 s.
-- La cola se guarda siempre como un único commit (sin historial): como máximo 30 resultados y 20 vídeos (≤ 95 MB cada uno; si pasa, se recomprime). Los anteriores siguen en el ordenador (`Documents\OSINT\Descargas`).
+- La cola se guarda siempre como un único commit (sin historial): solo la consulta más reciente (1 resultado y su vídeo; decisión del usuario 12/12/2026) (≤ 95 MB cada uno; si pasa, se recomprime). Los anteriores siguen en el ordenador (`Documents\OSINT\Descargas`).
 - Solo admite URLs https de redes sociales conocidas (lista DOMINIOS en vigilante.py).
 - El usuario autorizó (12/12/2026) que el vigilante suba solo, sin preguntar, los resultados y vídeos cifrados a la cola privada. Los cambios de la web (este repositorio) se siguen subiendo solo con su permiso.
 - Sustituye a `herramientas\osint_buscar.py` y `resultados_pub.py` (ya no se usan; `datos/resultados.json` ya no existe).

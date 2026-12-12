@@ -148,7 +148,7 @@ footer{padding:16px;text-align:center}
           <input id="u-id" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="URL del perfil" aria-label="URL del perfil">
           <button class="btn" type="button" data-envio="id">Enviar</button>
         </div>
-        <p class="ayuda">El ordenador hace la consulta y el resultado aparece abajo, en «Resultados», en 1 o 2 minutos.</p>
+        <p class="ayuda">El ordenador hace la consulta y el resultado aparece abajo, en «Resultado», en 1 o 2 minutos.</p>
         <div class="msg" id="m-id" role="status"></div>
         <div id="g-id"></div>
       </div>
@@ -163,7 +163,7 @@ footer{padding:16px;text-align:center}
           <input id="u-desc" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="URL de la publicación" aria-label="URL de la publicación">
           <button class="btn" type="button" data-envio="desc">Enviar</button>
         </div>
-        <p class="ayuda">El ordenador descarga la publicación y el vídeo aparece abajo, en «Resultados», listo para verlo y guardarlo.</p>
+        <p class="ayuda">El ordenador descarga la publicación y el vídeo aparece abajo, en «Resultado», listo para verlo y guardarlo.</p>
         <div class="msg" id="m-desc" role="status"></div>
         <div id="g-desc"></div>
       </div>
@@ -172,7 +172,7 @@ footer{padding:16px;text-align:center}
     <!-- RESULTADOS -->
     <section class="fila res" aria-labelledby="h-res">
       <div class="cont">
-        <div class="res-h"><h2 id="h-res">Resultados</h2><button class="ib" type="button" id="recargar" aria-label="Actualizar resultados">⟳</button></div>
+        <div class="res-h"><h2 id="h-res">Resultado</h2><button class="ib" type="button" id="recargar" aria-label="Actualizar resultado">⟳</button></div>
         <div class="msg" id="m-res" role="status"></div>
         <div id="espera" role="status"></div>
         <div id="lista-res"></div>
@@ -180,7 +180,7 @@ footer{padding:16px;text-align:center}
     </section>
   </main>
 
-  <footer><p class="legal">Las consultas de ID y las descargas las hace el ordenador del grupo, que tiene que estar encendido. Pedidos, resultados y vídeos viajan cifrados. Se guardan los 30 resultados más recientes y, de ellos, los 20 últimos vídeos; los anteriores quedan solo en el ordenador.</p></footer>
+  <footer><p class="legal">Las consultas de ID y las descargas las hace el ordenador del grupo, que tiene que estar encendido. Pedidos, resultados y vídeos viajan cifrados. Solo se muestra la consulta más reciente: cada consulta nueva sustituye a la anterior.</p></footer>
 </div>
 
 <script>
@@ -288,7 +288,7 @@ document.querySelectorAll("[data-envio]").forEach(function(btn){
     if(!/^https:\/\/\S+\.\S+/i.test(v)){aviso(m,"Pega una URL completa (https://…).",true);inp.focus();return}
     if(!TOK||!PCPUB){aviso(m,"La cola del ordenador no está configurada todavía (falta el token).",true);return}
     btn.disabled=true;aviso(m,"Enviando…");
-    try{await enviarPedido(s==="id"?"id":"descarga",v);inp.value="";aviso(m,"Pedido enviado. El resultado aparecerá en «Resultados» en 1 o 2 minutos.");vigilar(0)}
+    try{await enviarPedido(s==="id"?"id":"descarga",v);inp.value="";aviso(m,"Pedido enviado. El resultado aparecerá en «Resultado» en 1 o 2 minutos.");vigilar(0)}
     catch(e){aviso(m,"No se pudo enviar. "+(e.message||""),true)}
     btn.disabled=false;
   });
@@ -325,7 +325,7 @@ async function resultados(){
           :'<div class="med" id="med-'+i+'"><button class="b" type="button" data-medio="'+i+'"><span class="i" aria-hidden="true">▶️</span><span class="tx"><b>Ver vídeo</b><small>'+esc(x.medio.nombre)+' · '+mb(x.medio.tam)+'</small></span></button></div>';
         h+="</article>";
       });
-      $("lista-res").innerHTML=h||'<p class="vacio">Todavía no hay resultados.</p>';
+      $("lista-res").innerHTML=h||'<p class="vacio">Todavía no hay ninguna consulta.</p>';
     }
     var viejo=E.length&&Date.now()-Math.min.apply(null,E)>5*60000;
     $("espera").textContent=E.length?(viejo?"⚠️ Hay pedidos esperando desde hace más de 5 minutos: ¿está encendido el ordenador?":"⏳ "+(E.length===1?"1 pedido":E.length+" pedidos")+" en marcha en el ordenador…"):"";
